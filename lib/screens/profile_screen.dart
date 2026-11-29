@@ -1,4 +1,6 @@
 import "package:yessfish/widgets/dobber_text.dart";
+import '../core/street_i18n.dart';
+import 'street_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/auth.dart';
@@ -221,6 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _section(context.tr('sec.fishing'), [
         _tile(Icons.style_outlined, dui(context, 'title'), const DisciplineDashboardsScreen()),
         _tile(Icons.handyman_outlined, vtt(context, 'title'), const VistijlToolsScreen()),
+        _tile(Icons.location_city_outlined, st(context, 'menuTile'), const StreetHomeScreen()),
         _tile(Icons.photo_album_outlined, context.tr('p.albums'), const AlbumsScreen(), anker: 'menu-albums'),
         _tile(Icons.phishing, context.tr('p.tackle'), const TackleScreen(), anker: 'menu-uitrusting'),
         _tile(Icons.military_tech_outlined, context.tr('p.tournaments'), const TournamentsScreen(), anker: 'menu-wedstrijden'),

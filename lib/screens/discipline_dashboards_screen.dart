@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/street_i18n.dart' as sti;
+import 'street_home_screen.dart';
 import '../core/rondleiding.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -136,6 +138,22 @@ class _DisciplineDashboardsScreenState extends State<DisciplineDashboardsScreen>
             const SizedBox(width: 5),
             Text('$anglers', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.teal)),
           ]),
+        ],
+        // 29-11-2026 Streetfishing 2.0: ingangen naar de streetschermen (zoals web /visstijlen).
+        if (disc['key'] == 'street') ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final l in const [('🏙️', 'title'), ('🗺️', 'map'), ('⚡', 'quick'), ('🏆', 'challenge')])
+              ActionChip(
+                key: Key('dash-street-${l.$2}'),
+                backgroundColor: AppColors.navy.withValues(alpha: 0.08),
+                side: BorderSide.none,
+                label: Text('${l.$1} ${sti.st(context, l.$2)}', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+                onPressed: () => openStreet(context, l.$2),
+              ),
+          ]),
+          const SizedBox(height: 4),
+          Text(sti.st(context, 'countNote'), style: const TextStyle(fontSize: 11, color: Colors.black45)),
         ],
         const SizedBox(height: 14),
         // Stats

@@ -10,6 +10,7 @@ import '../core/leeftijd_i18n.dart';
 import '../core/i18n.dart';
 import '../core/disciplines_i18n.dart';
 import '../core/parental_i18n.dart';
+import '../core/street_i18n.dart';
 import 'disciplines_screen.dart';
 import 'parental_screen.dart';
 import 'wachtwoord_screen.dart';
@@ -169,6 +170,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SwitchListTile(activeThumbColor: AppColors.teal, title: Text(context.tr('settings.catch_of_week')),
               subtitle: Text(context.tr('settings.catch_of_week_sub'), style: const TextStyle(fontSize: 12)),
               value: _s['allow_catch_of_week'] != false, onChanged: (v) => _set('allow_catch_of_week', v)),
+          // 29-11-2026 Streetfishing: opt-out openbare stadsbaars-ranglijst (zelfde schakelaar als het web).
+          if (_s.containsKey('allow_street_challenge'))
+            SwitchListTile(key: const Key('set-street-challenge'), activeThumbColor: AppColors.teal, title: Text(st(context, 'chalSetT')),
+              subtitle: Text(st(context, 'chalSetD'), style: const TextStyle(fontSize: 12)),
+              value: _s['allow_street_challenge'] != false, onChanged: (v) => _set('allow_street_challenge', v)),
           // Deze drie stonden alleen op het web. Pushmeldingen niet kunnen uitzetten in de app
           // terwijl het op de site wel kan, was de vreemdste van de drie (20-09-2026).
           SwitchListTile(activeThumbColor: AppColors.teal, title: Text(context.tr('settings.push_notif')),

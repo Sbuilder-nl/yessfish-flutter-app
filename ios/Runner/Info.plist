@@ -73,6 +73,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>yessfishwidget</string>
+				<string>yessfish</string>
 			</array>
 		</dict>
 		<dict>
@@ -84,5 +85,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 </dict>
 </plist>

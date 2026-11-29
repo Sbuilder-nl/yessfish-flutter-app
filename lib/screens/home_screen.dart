@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'street_home_screen.dart';
+import 'street_routes_screen.dart';
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -116,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (auth.user != null) context.read<RealtimeService>().start(auth.user!.id);
     Rondleiding.gaNaarTab = _naarTab;
     Rondleiding.naarScherm = _rondleidingNaarScherm;
-    WidgetsBinding.instance.addPostFrameCallback((_) { _checkUpdate(); AppConfig.load(); context.read<AuthState>().refresh(); _initQuickActions(); _initHomeWidget(); _startVragen(); });
+    WidgetsBinding.instance.addPostFrameCallback((_) { _checkUpdate(); AppConfig.load(); context.read<AuthState>().refresh(); _initQuickActions(); _initHomeWidget(); _initLinks(); _startVragen(); });
 
     // Fotostand: de rondleiding zelf starten zodra het beginscherm staat. Anders moet er voor
     // elke taal met de hand door het menu naar de Handleiding getikt worden, en dat is zes keer
@@ -151,6 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'stijlen': () => const DisciplineDashboardsScreen(),
     'stijlen-kiezen': () => const DisciplinesScreen(),
     'stijl-tools': () => const VistijlToolsScreen(),
+    'streetfishing': () => const StreetHomeScreen(),
     'schone-stek': () => const SchoneStekScreen(),
     'clubs': () => const ClubsScreen(),
     'toernooien': () => const TournamentsScreen(),
@@ -179,6 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _linkSub?.cancel();
     if (Rondleiding.gaNaarTab == _naarTab) Rondleiding.gaNaarTab = null;
     if (Rondleiding.naarScherm == _rondleidingNaarScherm) Rondleiding.naarScherm = null;
     super.dispose();
@@ -305,6 +310,30 @@ class _HomeScreenState extends State<HomeScreen> {
     else if (uri.host == 'feed') { setState(() { _i = 0; _visited.add(0); }); }
     else if (uri.host == 'map') { setState(() { _i = 3; _visited.add(3); }); }
     else if (uri.host == 'album') { Navigator.push(context, MaterialPageRoute(builder: (_) => const AlbumsScreen())); }
+  }
+
+  // 29-11-2026 Streetfishing: gedeelde rondes openen via https://yessfish.com/streetfishing/rondes?code=…
+  // of yessfish://streetfishing/rondes?code=… (koud én warm). Andere links (widget) laten we hier liggen.
+  StreamSubscription<Uri>? _linkSub;
+  void _initLinks() {
+    try {
+      final al = AppLinks();
+      al.getInitialLink().then(_onLink).catchError((_) {});
+      _linkSub = al.uriLinkStream.listen(_onLink, onError: (_) {});
+    } catch (_) {}
+  }
+
+  void _onLink(Uri? uri) {
+    if (uri == null || !mounted) return;
+    final isStreet = (uri.scheme == 'yessfish' && uri.host == 'streetfishing') ||
+        ((uri.scheme == 'https' || uri.scheme == 'http') && uri.host.endsWith('yessfish.com') && uri.path.startsWith('/streetfishing'));
+    if (!isStreet) return;
+    final code = uri.queryParameters['code'];
+    if (code != null && streetRouteCode(code) != null) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => StreetRoutesScreen(code: code)));
+    } else {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const StreetHomeScreen()));
+    }
   }
 
   Future<void> _openQuickCatch() async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickCatchScreen())); }

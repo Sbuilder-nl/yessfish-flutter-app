@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../core/street_i18n.dart';
+import '../widgets/street_jig.dart';
+import 'street_home_screen.dart';
 import '../core/rondleiding.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -129,7 +132,17 @@ class _VistijlToolsScreenState extends State<VistijlToolsScreen> {
       gap();
     }
     if (active.contains('street')) {
-      w.add(const _StreetTool());
+      // 29-11-2026: zelfde jigkop-adviseur als web/streetfishing (API, 0,5–3 g ultralight) + ingang naar Streetfishing.
+      w.add(const StreetJigTool(compact: true));
+      w.add(Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: OutlinedButton.icon(
+          key: const Key('vtt-to-street'),
+          onPressed: () => openStreet(context, 'title'),
+          icon: const Text('🏙️'),
+          label: Text('${st(context, 'title')} →'),
+        ),
+      ));
       gap();
       w.add(const _Popular(disc: 'street'));
       gap();
@@ -474,41 +487,7 @@ class _CoarseToolState extends State<_CoarseTool> {
   }
 }
 
-// ── Streetfishing · Jigkop-adviseur ─────────────────────────────────────────
-class _StreetTool extends StatefulWidget {
-  const _StreetTool();
-  @override
-  State<_StreetTool> createState() => _StreetToolState();
-}
-
-class _StreetToolState extends State<_StreetTool> {
-  String _flow = 'none';
-  final _depth = TextEditingController(text: '2');
-
-  @override
-  void dispose() { _depth.dispose(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) {
-    final depth = int.tryParse(_depth.text) ?? 1;
-    const base = {'none': 3, 'light': 5, 'mod': 8, 'strong': 12};
-    var x = base[_flow]!;
-    final add = ((depth - 2) / 1).round() * 1;
-    x += add > 0 ? add : 0;
-
-    return _card(icon: '🏙️', title: vtt(context, 'street'), children: [
-      Wrap(spacing: 12, runSpacing: 12, children: [
-        _fieldLabel(vtt(context, 'flow'), SizedBox(width: 150, child: _Dd<String>(
-          value: _flow, options: const ['none', 'light', 'mod', 'strong'],
-          label: (o) => vtt(context, o), onChanged: (v) => setState(() => _flow = v)))),
-        _fieldLabel(vtt(context, 'depth'), _NumField(controller: _depth, width: 76, onChanged: (_) => setState(() {}))),
-      ]),
-      const SizedBox(height: 14),
-      _outBox(vtt(context, 'streetOut'), '$x–${x + 3} g', big: true),
-      _tipLine('💡', vtt(context, 'streetTip')),
-    ]);
-  }
-}
+// ── Streetfishing · Jigkop-adviseur: sinds 29-11-2026 StreetJigTool (widgets/street_jig.dart, via de API).
 
 // ── Meerval · Methode & materiaal ───────────────────────────────────────────
 class _CatfishTool extends StatefulWidget {
