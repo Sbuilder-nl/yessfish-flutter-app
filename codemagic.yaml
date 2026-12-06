@@ -29,6 +29,8 @@ workflows:
         script: keychain add-certificates
       - name: Signing toepassen op Xcode-project
         script: xcode-project use-profiles
+      - name: Opstarttest op iPad- en iPhone-simulator (crash = stoppen)
+        script: bash tools/ios-simtest.sh
       - name: IPA bouwen
         script: flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
       - name: dSYM naar Crashlytics uploaden
@@ -43,6 +45,7 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - build/ios/ipa/dSYMs.zip
+      - build/simtest/*
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
