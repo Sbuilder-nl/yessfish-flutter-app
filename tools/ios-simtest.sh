@@ -4,8 +4,14 @@
 # Draait in Codemagic vóór het bouwen van de IPA; een crash = geen upload naar TestFlight.
 set -euo pipefail
 OUT="${CM_BUILD_DIR:-$PWD}/build/simtest"; mkdir -p "$OUT"
-flutter build ios --simulator --debug
-APP=build/ios/iphonesimulator/Runner.app
+# Alleen arm64 (Apple-silicon-simulator): flutter build ios --simulator faalt met Xcode 27 op de
+# arm64/x86_64-volgordecontrole van Flutter.framework (build 45, 06-12). Daarom: Flutter-config + xcodebuild met ARCHS=arm64.
+flutter build ios --simulator --debug --config-only
+xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator \
+  -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+  -derivedDataPath build/simdd build -quiet
+APP=build/simdd/Build/Products/Debug-iphonesimulator/Runner.app
+test -d "$APP" || { echo "FOUT: geen Runner.app na simulator-build"; exit 1; }
 BUNDLE=nl.sbuilder.yessfish
 RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)[\"runtimes\"] if x[\"isAvailable\"] and x[\"platform\"]==\"iOS\"];r.sort(key=lambda x:[int(p) for p in x[\"version\"].split(\".\")]);print(r[-1][\"identifier\"])")
 echo "runtime: $RT"
